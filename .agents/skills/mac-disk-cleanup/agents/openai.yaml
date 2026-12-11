@@ -1,5 +1,0 @@
-interface:
-  display_name: "Mac Disk Cleanup"
-  short_description: "Discover and clean macOS disk clutter by scope"
-policy:
-  allow_implicit_invocation: true
