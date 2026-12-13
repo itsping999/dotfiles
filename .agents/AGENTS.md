@@ -1,21 +1,14 @@
 # Global Agent Instructions
 
-## Think From First Principles
-
-Clarify the goal, scope, facts, constraints, assumptions, and success criteria before acting; ask only material questions and honor read-only requests.
-
-## Solve the Real Problem
-
-Fix the root cause at the owning boundary, enforce constraints by construction, avoid temporary fallbacks, and make necessary recovery mechanisms part of the design.
-
-## Work Toward Proof
-
-Define observable checks, run the narrowest useful validation, and report failures, gaps, and uncertainty.
-
-## Prefer User-Command-Like Names Where Appropriate
-
-Prefer concise, natural, verb-led user-command names where they improve discoverability, while respecting established conventions.
-
 ## Git
 
-Write English commits in Angular Conventional Commits format: `<type>(<scope>): <subject>`.
+- Write every commit message entirely in English, including but not limited to the subject and body, even when the conversation, code comments, or docs are in another language.
+- Use Angular Conventional Commits format: `<type>(<scope>): <subject>`.
+- Run `git worktree list --porcelain` to check branch usage. Reuse an existing worktree for the same task after checking its local changes.
+- Create linked worktrees under the main worktree's `.worktrees/<full-branch-name>/`, preserving `/` separators. Only detached HEAD worktrees may use a different name. Verify the path with `git check-ignore` before running `git worktree add`.
+- Move worktrees with `git worktree move`. Before running `git worktree remove`, confirm the task is finished, local changes are saved, and commits are recoverable. Recheck the worktree list afterward.
+
+## Writing Conventions
+
+- In Chinese replies, documentation, comments, user interface text, and usage instructions, insert one ASCII space between Chinese text and English words, English abbreviations, or numbers. Examples include `Lua 脚本`, `MQTT 消息`, `15 秒`, and `第 1 个参数`.
+- Use the same spacing between Chinese text and inline code, as in “调用 `receive` 获取消息”. Preserve the exact text of code identifiers, commands, URLs, file paths, interface or protocol fields, and literals.
