@@ -18,10 +18,12 @@ if [[ -r "$HOME/.acme.sh/acme.sh.env" ]]; then
 fi
 
 export GOPROXY="${GOPROXY:-https://goproxy.cn,direct}"
-export GOPATH="${GOPATH:-$HOME/go}"
-export GOBIN="${GOBIN:-$GOPATH/bin}"
+export GOPATH="$HOME/.go"
+export GOBIN="$GOPATH/bin"
+export GOMODCACHE="$GOPATH/pkg/mod"
+export GOCACHE="$GOPATH/cache"
 
-path=("$HOME/.local/bin" "$GOBIN" $path)
+path=("$GOBIN" "$HOME/.local/bin" $path)
 
 if command -v brew >/dev/null 2>&1; then
 	BREW_PREFIX="$(brew --prefix)"
