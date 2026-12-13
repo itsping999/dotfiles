@@ -37,6 +37,8 @@ This repository is the source of truth for personal dotfiles, package bootstrap 
 
 ### Package lists
 
+- `brew.sh` installs REA via npm and DWS via DingTalk's installer after Homebrew setup. Keep their upgrades behind `--upgrade` and preview them with `--dry-run`. The skill mirror excludes top-level `dingtalk-*` and `reverse-engineer-anything` directories.
+
 - Keep only manually selected formulae/casks in `Brewfile`; compare direct formulae with `brew leaves` and casks with `brew list --cask`. Do not copy `brew list --formula` wholesale: it includes dependencies.
 - Keep required non-core taps in `brew.sh`'s `required_taps` array. `brew.sh` synchronizes non-core taps to that list and removes unlisted taps with `brew untap --force`; it also removes formulae/casks not in `Brewfile` by default. Use `--dry-run` before applying package or Tap changes; `--no-cleanup` opts out of package removal.
 - Treat `pacman.sh`'s `packages` array as the direct Arch install list.

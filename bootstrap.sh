@@ -74,6 +74,8 @@ do_it() {
         --exclude "*.pyc"
         --exclude ".system/"
         --exclude "codex-primary-runtime/"
+        --exclude "/dingtalk-*/"
+        --exclude "/reverse-engineer-anything/"
     )
     [[ "$DELETE_SKILLS" == true ]] && skills_rsync_args+=(--delete)
     [[ "$DRY_RUN" == true ]] && skills_rsync_args+=(--dry-run)
