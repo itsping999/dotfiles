@@ -20,7 +20,7 @@ usage() {
     cat <<'USAGE'
 Usage: brew.sh [--upgrade] [--update] [--dry-run] [--no-cleanup]
 
-Install Homebrew packages declared in Brewfile.
+Install Homebrew packages declared in Brewfile, then REA and DWS.
 
 Synchronize Homebrew taps to the required_taps list. Taps not declared by this
 repository are removed, together with formulae and casks installed from them.
@@ -62,9 +62,36 @@ while (($#)); do
     shift
 done
 
+install_agent_clis() {
+    local installer="https://gitee.com/DingTalk-Real-AI/dingtalk-workspace-cli/raw/main/scripts/install.sh"
+    if [[ "$UPGRADE" == true ]] || ! command -v rea >/dev/null; then
+        if [[ "$DRY_RUN" == true ]]; then
+            echo "would run: npm install --global rea-agents@latest"
+        else
+            npm install --global rea-agents@latest
+        fi
+    fi
+
+    if ! command -v dws >/dev/null; then
+        if [[ "$DRY_RUN" == true ]]; then
+            echo "would install DWS from $installer"
+        else
+            curl -fsSL "$installer" | DWS_GITEE_REPO=DingTalk-Real-AI/dingtalk-workspace-cli sh
+        fi
+    elif [[ "$UPGRADE" == true ]]; then
+        if [[ "$DRY_RUN" == true ]]; then
+            echo "would run: dws upgrade --yes"
+        else
+            dws upgrade --yes
+        fi
+    fi
+}
+
+export PATH="$HOME/.local/bin:$PATH"
 if ! command -v brew >/dev/null 2>&1; then
     if [[ "$DRY_RUN" == true ]]; then
         echo "would install Homebrew"
+        install_agent_clis
         exit 0
     fi
 
@@ -115,7 +142,7 @@ sync_taps() {
 
     if ((${#required_taps[@]} > 0)); then
         for tap in "${required_taps[@]}"; do
-            if ! "$BREW_BIN" tap | grep -Fxq "$tap"; then
+            if ! "$BREW_BIN" tap | grep -Fx "$tap" >/dev/null; then
                 if [[ "$DRY_RUN" == true ]]; then
                     echo "would run: brew tap $tap"
                 else
@@ -194,5 +221,9 @@ else
     if ((install_status != 0)); then
         exit "$install_status"
     fi
-    exit "$cleanup_status"
+    if ((cleanup_status != 0)); then
+        exit "$cleanup_status"
+    fi
 fi
+
+install_agent_clis
