@@ -1,5 +1,28 @@
 ARG BASE_IMAGE=debian:jessie-slim
 ARG IMAGE_PLATFORM=linux/amd64
+
+# Go 1.25+ needs newer binutils for Windows CGO than Jessie provides.
+FROM --platform=${IMAGE_PLATFORM} alpine:3.23 AS mingw-toolchain
+
+RUN mkdir -p /mingw-root/etc/apk && \
+    cp -a /etc/apk/keys /etc/apk/repositories /mingw-root/etc/apk/ && \
+    apk --root /mingw-root --initdb --no-scripts --no-cache add mingw-w64-gcc && \
+    # Strip target debug symbols and omit the standalone LTO inspection utility.
+    find /mingw-root/usr/lib/gcc/x86_64-w64-mingw32 /mingw-root/usr/x86_64-w64-mingw32/lib \
+        -type f \( -name '*.a' -o -name '*.o' \) \
+        -exec env LD_LIBRARY_PATH=/mingw-root/usr/lib \
+            /mingw-root/usr/bin/x86_64-w64-mingw32-strip --strip-debug --preserve-dates {} + && \
+    rm /mingw-root/usr/bin/x86_64-w64-mingw32-lto-dump && \
+    mkdir -p /out/etc /out/lib /out/opt/mingw-host-libs /out/usr/bin /out/usr/lib /out/usr/libexec && \
+    # Keep the musl-linked host libraries off the Debian system library paths.
+    mv /mingw-root/lib/ld-musl-x86_64.so.1 /out/lib/ && \
+    mv /mingw-root/usr/lib/*.so* /out/opt/mingw-host-libs/ && \
+    printf '%s\n' /opt/mingw-host-libs > /out/etc/ld-musl-x86_64.path && \
+    mv /mingw-root/usr/bin/x86_64-w64-mingw32-* /out/usr/bin/ && \
+    mv /mingw-root/usr/lib/gcc /out/usr/lib/ && \
+    mv /mingw-root/usr/libexec/gcc /out/usr/libexec/ && \
+    mv /mingw-root/usr/x86_64-w64-mingw32 /out/usr/
+
 FROM --platform=${IMAGE_PLATFORM} ${BASE_IMAGE}
 
 ARG GO_VERSION=latest
@@ -8,7 +31,7 @@ ARG GO_VERSION=latest
 # Each archive is pinned by SHA-256; override the URL and checksum together.
 ARG GCC_ARM_URL=https://github.com/YuzukiHD/sunxi-bsp-toolchains/releases/download/1.0.0/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi.tar.xz
 ARG GCC_ARM_SHA256=77cccd433d680251c8b9bfa01890cb6921548513a39fac35c1f4b9f0a47e5aa4
-ARG GCC_AARCH64_URL=https://dl.armbian.com/_toolchain/gcc-linaro-7.4.1-2019.02-x86_64_aarch64-linux-gnu.tar.xz
+ARG GCC_AARCH64_URL=https://mirrors.nju.edu.cn/armbian-releases/_toolchain/gcc-linaro-7.4.1-2019.02-x86_64_aarch64-linux-gnu.tar.xz
 ARG GCC_AARCH64_SHA256=27f1dc2c491ed61ae8f0d4b0c11de59cd2f7dd9c94761ee7153006fcac1bf9ab
 
 ENV GOPATH=/go
@@ -92,3 +115,5 @@ RUN download() { \
     rm -rf /usr/local/go/{test,api,doc,misc} && \
     apt-get purge -y --auto-remove xz-utils && \
     rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+
+COPY --from=mingw-toolchain /out/ /
