@@ -5,8 +5,8 @@ Lean personal dotfiles for macOS and Arch Linux.
 ## Quick Start
 
 ~~~bash
-git clone git@github.com:itsping999/dotfiles.git ~/dotfiles
-cd ~/dotfiles
+git clone git@github.com:itsping999/dotfiles.git ~/home-repo/dotfiles
+cd ~/home-repo/dotfiles
 bash ./bootstrap.sh
 ~~~
 
@@ -50,6 +50,8 @@ bash ./brew.sh
 - Use --upgrade to upgrade packages that are already installed.
 - Use --update when Homebrew metadata should be updated first.
 - Use --dry-run to preview package actions.
+- After Homebrew setup, the script installs missing REA (npm global package `rea-agents`) and DWS ([DingTalk installer](https://open.dingtalk.com/dingtalk-dev/wiki)). Use `bash ./brew.sh --upgrade` to update both alongside Homebrew packages. Preview with `bash ./brew.sh --upgrade --dry-run`.
+- Skill sync preserves the top-level `dingtalk-*` and `reverse-engineer-anything` directories managed outside the dotfiles mirror.
 
 Arch Linux:
 
