@@ -37,6 +37,7 @@ do_it() {
         --exclude ".docker/"
         --exclude ".orbstack/"
         --exclude "dockerfiles/"
+        --exclude "/scripts/"
         --exclude "bootstrap.sh"
         --exclude "pacman.sh"
         --exclude "brew.sh"
