@@ -94,7 +94,6 @@ bash ./pacman.sh
 
 - .zshrc: shell config
 - .vimrc: Vim config
-- .tmux.conf: tmux config
 - .gitconfig: Git defaults and URL rewrites
 - .gitconfig.local.example: private Git identity template
 - .config/git/ignore: global Git ignore rules

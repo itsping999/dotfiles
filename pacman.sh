@@ -17,7 +17,6 @@ packages=(
     npm
     gcc
     gdb
-    tmux
     make
     net-tools
     sshpass
