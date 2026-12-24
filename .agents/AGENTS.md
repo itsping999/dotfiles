@@ -1,5 +1,11 @@
 # Global Agent Instructions
 
+## Home Repo
+
+- Use `~/home-repo/` as the default workspace and task entry point. Honor the user's explicit project, path, environment and tool choices.
+- For project discovery, cross-repository work or business workflows, read `~/home-repo/AGENTS.md` when available. Follow its indexes to the relevant projects. If absent, use the current workspace.
+- Read the target repository's instructions and README before working there. Keep workspace routing in Home Repo and project-specific rules in their respective repositories.
+
 ## Git
 
 - Write every commit message entirely in English, including but not limited to the subject and body, even when the conversation, code comments, or docs are in another language.

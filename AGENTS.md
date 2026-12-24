@@ -4,7 +4,7 @@ This repository is the source of truth for personal dotfiles, package bootstrap 
 
 ## Sync boundaries
 
-- `bootstrap.sh` syncs the repository into `$HOME`, excluding `.git/`, `.github/`, `.agents/skills/`, `.agents/config.toml`, `.codex/`, `.docker/`, `.orbstack/`, `dockerfiles/`, `bootstrap.sh`, `pacman.sh`, `brew.sh`, `Brewfile`, `README.md`, root `/AGENTS.md`, `LICENSE-MIT.txt`, and `.DS_Store`.
+- `bootstrap.sh` syncs the repository into `$HOME`, excluding `scripts/`, `.git/`, `.github/`, `.agents/skills/`, `.agents/config.toml`, `.codex/`, `.docker/`, `.orbstack/`, `dockerfiles/`, `bootstrap.sh`, `pacman.sh`, `brew.sh`, `Brewfile`, `README.md`, root `/AGENTS.md`, `LICENSE-MIT.txt`, and `.DS_Store`.
 - `.agents/AGENTS.md` is included in the main sync and mirrors `~/.agents/AGENTS.md`.
 - `.agents/skills/` is synced separately as an authoritative mirror: tracked files overwrite or add files, and local-only files are removed by default. `--preserve-local-skills` opts out; `.system/` and `codex-primary-runtime/` remain protected.
 - `.docker/daemon.json` is the tracked Docker engine configuration. It is applied to OrbStack with `bootstrap.sh --apply-orbstack-docker` or manually to the engine-specific path. `dockerfiles/` is repository-only and is not copied to `$HOME`.
@@ -15,6 +15,7 @@ This repository is the source of truth for personal dotfiles, package bootstrap 
 | --- | --- |
 | macOS packages | `Brewfile`; required taps stay in `brew.sh` |
 | Arch packages | `pacman.sh` `packages` array |
+| Home Repo discovery | `scripts/home-repo.sh` via `bash ./bootstrap.sh --home-repo-only --dry-run` |
 | Dotfile sync | `bootstrap.sh` |
 | Global agent instructions | `.agents/AGENTS.md` ↔ `~/.agents/AGENTS.md` |
 | Shared skills | `.agents/skills/` ↔ `~/.agents/skills/` |
@@ -34,6 +35,11 @@ This repository is the source of truth for personal dotfiles, package bootstrap 
 | Smoke-test image | `docker run --rm go-cross-compile-builder:latest go version` |
 
 ## Workflows
+
+### Home Repo
+
+- Keep global workspace conventions in `.agents/AGENTS.md`. Keep project indexes and business workflows in Home Repo.
+- Only link projects after individual confirmation. Dry runs, forced syncs and noninteractive sessions must never add links. Test discovery with a temporary HOME.
 
 ### Package lists
 

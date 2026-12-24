@@ -4,20 +4,22 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DRY_RUN=false
 FORCE=false
+HOME_REPO_ONLY=false
 BACKUP=false
 DELETE_SKILLS=true
 APPLY_ORBSTACK_DOCKER=false
 
 usage() {
     cat <<'EOF'
-Usage: bootstrap.sh [--force] [--dry-run] [--backup] [--preserve-local-skills] [--apply-orbstack-docker]
+Usage: bootstrap.sh [--home-repo-only] [--force] [--dry-run] [--backup] [--preserve-local-skills] [--apply-orbstack-docker]
 
 Sync dotfiles and shared agent skills into $HOME.
 
 Options:
-  -f, --force          Skip confirmation
+  -f, --force          Skip sync confirmation and only list project candidates
   -n, --dry-run        Show files that would be synced without changing anything
   -b, --backup         Back up overwritten files with a timestamp suffix
+  --home-repo-only     Initialize ~/home-repo and review projects without syncing dotfiles
   --preserve-local-skills
                        Keep files in ~/.agents/skills that are not tracked in this repo
   --delete-skills      Deprecated compatibility flag; mirror mode is already the default
@@ -25,6 +27,10 @@ Options:
                        Apply .docker/daemon.json to OrbStack and restart its Docker engine
   -h, --help           Show this help
 EOF
+}
+
+init_home_repo() {
+    bash "$SCRIPT_DIR/scripts/home-repo.sh" "$DRY_RUN" "$FORCE"
 }
 
 do_it() {
@@ -125,6 +131,7 @@ do_it() {
         fi
     fi
 
+    init_home_repo
     if [[ "$DRY_RUN" == true ]]; then
         echo "dry run complete; no files changed"
     else
@@ -142,6 +149,9 @@ while (($#)); do
             ;;
         -b | --backup)
             BACKUP=true
+            ;;
+        --home-repo-only)
+            HOME_REPO_ONLY=true
             ;;
         --preserve-local-skills)
             DELETE_SKILLS=false
@@ -165,7 +175,9 @@ while (($#)); do
     shift
 done
 
-if [[ "$FORCE" == true || "$DRY_RUN" == true ]]; then
+if [[ "$HOME_REPO_ONLY" == true ]]; then
+    init_home_repo
+elif [[ "$FORCE" == true || "$DRY_RUN" == true ]]; then
     do_it
 else
     read -r -p "This may overwrite existing files in your home directory. Are you sure? (y/n) " -n 1

@@ -34,6 +34,33 @@ Apply the tracked Docker engine configuration to OrbStack:
 bash ./bootstrap.sh --force --backup --apply-orbstack-docker
 ~~~
 
+## Home Repo
+
+Start agents in `~/home-repo/`. Keep global preferences and reusable skills in dotfiles,
+workspace routing and project indexes in `~/home-repo/AGENTS.md` and `repos/`,
+and build and test instructions in each project. A new workspace can start empty.
+Bootstrap creates the directory and leaves existing instructions and indexes intact.
+
+To review projects separately from dotfile and skill sync, run these from the dotfiles checkout.
+
+~~~bash
+bash ./bootstrap.sh --home-repo-only --dry-run
+bash ./bootstrap.sh --home-repo-only
+~~~
+
+Normal setup also looks up to four directories below `$HOME` for Git checkouts,
+`AGENTS.md` or project manifests such as `go.mod`, `package.json` and `pyproject.toml`.
+Discovery stops at the first matching directory on each branch. It skips Home Repo,
+hidden directories, symbolic links, Downloads, archives and common dependency,
+media and build directories. Projects outside that scope need manual review.
+
+Each candidate shows the marker and proposed link. Answer `y` to link it at
+`~/home-repo/<directory-name>` or press Enter to skip. No project is moved or cloned.
+Existing links to the same project are skipped and name conflicts are reported.
+Remove a link with `unlink ~/home-repo/<directory-name>` after checking it is a link.
+Skipped directories can appear on later runs. With `--force` or noninteractive input,
+project discovery only lists candidates. `--dry-run` also skips directory creation.
+
 ## Package Install
 
 macOS:
