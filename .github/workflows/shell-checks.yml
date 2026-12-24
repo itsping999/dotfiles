@@ -27,9 +27,7 @@ jobs:
 
       - name: Check shell syntax
         run: |
-          shell_files=()
-          while IFS= read -r file; do shell_files+=("$file"); done < <(git ls-files '*.sh')
-          bash -n "${shell_files[@]}"
+          git ls-files -z '*.sh' | xargs -0 -n 1 bash -n --
           zsh -n .zshrc
 
       - name: Check formatting
