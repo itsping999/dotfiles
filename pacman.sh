@@ -32,6 +32,11 @@ packages=(
     docker
     ffmpeg
     git-lfs
+    lazygit
+    github-cli
+    uv
+    shellcheck
+    shfmt
 )
 
 usage() {

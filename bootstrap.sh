@@ -60,6 +60,17 @@ do_it() {
 
     rsync "${rsync_args[@]}" "$SCRIPT_DIR"/ "$HOME"/
 
+    local gitconfig_local="$HOME/.gitconfig.local"
+    local gitconfig_example="$SCRIPT_DIR/.gitconfig.local.example"
+    if [[ ! -f "$gitconfig_local" && -f "$gitconfig_example" ]]; then
+        if [[ "$DRY_RUN" == true ]]; then
+            echo "would create $gitconfig_local from template"
+        else
+            cp "$gitconfig_example" "$gitconfig_local"
+            echo "created $gitconfig_local from template; edit it to set your git identity"
+        fi
+    fi
+
     # Sync .agents/skills/ into ~/.agents/skills/.
     # Mirror mode: repo files overwrite local, new repo files are added, and local-only files
     # are removed (except .system/ and codex-primary-runtime/).

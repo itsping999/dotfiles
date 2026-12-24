@@ -21,16 +21,19 @@ jobs:
 
       - name: Run shellcheck
         run: |
-          shell_files=(bootstrap.sh brew.sh pacman.sh scripts/performance-monitor/monitor-linux.sh scripts/navicat-reset/navicat-reset-macos.sh)
+          shell_files=()
+          while IFS= read -r file; do shell_files+=("$file"); done < <(git ls-files '*.sh')
           shellcheck "${shell_files[@]}"
 
       - name: Check shell syntax
         run: |
-          shell_files=(bootstrap.sh brew.sh pacman.sh scripts/performance-monitor/monitor-linux.sh scripts/navicat-reset/navicat-reset-macos.sh)
+          shell_files=()
+          while IFS= read -r file; do shell_files+=("$file"); done < <(git ls-files '*.sh')
           bash -n "${shell_files[@]}"
           zsh -n .zshrc
 
       - name: Check formatting
         run: |
-          shell_files=(bootstrap.sh brew.sh pacman.sh scripts/performance-monitor/monitor-linux.sh scripts/navicat-reset/navicat-reset-macos.sh)
+          shell_files=()
+          while IFS= read -r file; do shell_files+=("$file"); done < <(git ls-files '*.sh')
           shfmt -d -i 4 -ci "${shell_files[@]}"

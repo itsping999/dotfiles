@@ -61,7 +61,7 @@ This repository is the source of truth for personal dotfiles, package bootstrap 
 ## Verification
 
 - Run the relevant command above after changing packages, sync boundaries, mirrored assets, or Docker files.
-- CI checks `bootstrap.sh`, `brew.sh`, `pacman.sh`, and `.zshrc`; update `.github/workflows/shell-checks.yml` when adding another maintained root shell script.
+- CI dynamically checks all tracked .sh scripts and .zshrc.
 - A local syntax/build check does not prove target-device, external-service, or production behavior.
 
 ## Pitfalls
