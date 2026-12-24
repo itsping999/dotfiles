@@ -94,7 +94,6 @@ bash ./pacman.sh
 
 - .zshrc: shell config
 - .vimrc: Vim config
-- .tmux.conf: tmux config
 - .gitconfig: Git defaults and URL rewrites
 - .gitconfig.local.example: private Git identity template
 - .config/git/ignore: global Git ignore rules
@@ -115,7 +114,7 @@ bash ./pacman.sh
 - Shell path/fpath entries are de-duplicated by zsh.
 - .zshrc preserves machine-specific additions through ~/.zshrc.local.
 - The current machine's .bashrc and .zprofile remain local because they contain private or application-managed settings; only safe guards are maintained there.
-- Git identity is loaded from ~/.gitconfig.local. Create it from .gitconfig.local.example before making commits on a fresh machine.
+- Bootstrap creates `~/.gitconfig.local` if missing. Uncomment `name` and `email` and set both to your own values before your first commit.
 - If Vim-Plug is not installed, install it and restore plugins with:
 
   ~~~bash
@@ -164,5 +163,5 @@ Shell scripts are checked in GitHub Actions with:
 
 - shellcheck
 - shfmt -d
-- bash -n
+- bash -n on each tracked *.sh file
 - zsh -n .zshrc

@@ -30,7 +30,7 @@ This repository is the source of truth for personal dotfiles, package bootstrap 
 | Apply sync with backup | `bash ./bootstrap.sh --force --backup` |
 | Apply OrbStack Docker config | `bash ./bootstrap.sh --force --backup --apply-orbstack-docker` |
 | Check/preview Homebrew | `HOMEBREW_NO_AUTO_UPDATE=1 brew bundle check --no-upgrade --file Brewfile`; `bash ./brew.sh --dry-run` |
-| Shell checks | `bash -n bootstrap.sh brew.sh pacman.sh`; `shellcheck bootstrap.sh brew.sh pacman.sh`; `shfmt -d -i 4 -ci bootstrap.sh brew.sh pacman.sh`; `zsh -n .zshrc` |
+| Shell checks | `git ls-files -z '*.sh' \| xargs -0 -n 1 bash -n --`, `git ls-files -z '*.sh' \| xargs -0 shellcheck`, `git ls-files -z '*.sh' \| xargs -0 shfmt -d -i 4 -ci`, `zsh -n .zshrc` |
 | Build cross-compile image | `docker build -t go-cross-compile-builder:latest ./dockerfiles/go-cross-compile-builder/` |
 | Smoke-test image | `docker run --rm go-cross-compile-builder:latest go version` |
 
