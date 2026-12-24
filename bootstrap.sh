@@ -21,8 +21,8 @@ Options:
   -b, --backup         Back up overwritten files with a timestamp suffix
   --home-repo-only     Initialize ~/home-repo and review projects without syncing dotfiles
   --preserve-local-skills
-                       Keep files in ~/.agents/skills that are not tracked in this repo
-  --delete-skills      Deprecated compatibility flag; mirror mode is already the default
+                       Keep extra files even inside repository-managed skills
+  --delete-skills      Mirror only repository-managed skill directories (default)
   --apply-orbstack-docker
                        Apply .docker/daemon.json to OrbStack and restart its Docker engine
   -h, --help           Show this help
@@ -44,6 +44,8 @@ do_it() {
         --exclude ".orbstack/"
         --exclude "dockerfiles/"
         --exclude "/scripts/"
+        --exclude "/doctor.sh"
+        --exclude "/macos.sh"
         --exclude "bootstrap.sh"
         --exclude "pacman.sh"
         --exclude "brew.sh"
@@ -77,9 +79,7 @@ do_it() {
         fi
     fi
 
-    # Sync .agents/skills/ into ~/.agents/skills/.
-    # Mirror mode: repo files overwrite local, new repo files are added, and local-only files
-    # are removed (except .system/ and codex-primary-runtime/).
+    # Restrict --delete to the contents of each managed skill.
     local skills_src="$SCRIPT_DIR/.agents/skills/"
     local skills_dst="$HOME/.agents/skills/"
     local -a skills_rsync_args=(
@@ -92,21 +92,38 @@ do_it() {
         --exclude "*.pyc"
         --exclude ".system/"
         --exclude "codex-primary-runtime/"
-        --exclude "/dingtalk-*/"
-        --exclude "/reverse-engineer-anything/"
     )
     [[ "$DELETE_SKILLS" == true ]] && skills_rsync_args+=(--delete)
     [[ "$DRY_RUN" == true ]] && skills_rsync_args+=(--dry-run)
     local skills_backup_dir
     skills_backup_dir="$HOME/.agents/skills-backups/$(date +%Y%m%d%H%M%S)"
-    if [[ "$BACKUP" == true ]]; then
-        skills_rsync_args+=(--backup --backup-dir="$skills_backup_dir")
+    local skill name
+    if [[ -L "${skills_dst%/}" ]]; then
+        echo "Skipping symlinked skills directory" >&2
+    else
+        for skill in "$skills_src"*/; do
+            [[ -f "${skill}SKILL.md" && ! -L "${skill%/}" ]] || continue
+            name="$(basename "$skill")"
+            case "$name" in
+                codex-primary-runtime | dingtalk-* | reverse-engineer-anything | rex) continue ;;
+            esac
+            if [[ -L "$skills_dst$name" ]]; then
+                echo "Skipping symlinked skill: $name" >&2
+                continue
+            fi
+            if [[ "$DRY_RUN" == false ]]; then
+                mkdir -p "$skills_dst$name"
+            elif [[ ! -d "$skills_dst" ]]; then
+                echo "would install skill $name"
+                continue
+            fi
+            local -a args=("${skills_rsync_args[@]}")
+            if [[ "$BACKUP" == true ]]; then
+                args+=(--backup --backup-dir="$skills_backup_dir/$name")
+            fi
+            rsync "${args[@]}" "$skill" "$skills_dst$name/"
+        done
     fi
-    if [[ "$DRY_RUN" == false ]]; then
-        mkdir -p "$skills_dst"
-        [[ "$BACKUP" == true ]] && mkdir -p "$skills_backup_dir"
-    fi
-    rsync "${skills_rsync_args[@]}" "$skills_src" "$skills_dst"
 
     if [[ "$APPLY_ORBSTACK_DOCKER" == true ]]; then
         local orbstack_docker_dst="$HOME/.orbstack/config/docker.json"

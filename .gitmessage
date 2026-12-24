@@ -1,0 +1,7 @@
+
+# <type>(<scope>): <subject>
+# Use English and the imperative mood, e.g. fix(api): handle empty responses
+#
+# <body> Explain why the change is needed.
+#
+# <footer> Reference related issues or describe breaking changes.

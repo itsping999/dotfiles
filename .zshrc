@@ -23,7 +23,7 @@ export GOBIN="$GOPATH/bin"
 export GOMODCACHE="$GOPATH/pkg/mod"
 export GOCACHE="$GOPATH/cache"
 
-path=("$GOBIN" "$HOME/.local/bin" $path)
+path=("$GOBIN" "$HOME/.local/bin" "${CARGO_HOME:-$HOME/.cargo}/bin" $path)
 
 if command -v brew >/dev/null 2>&1; then
 	BREW_PREFIX="$(brew --prefix)"

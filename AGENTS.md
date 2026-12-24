@@ -4,9 +4,9 @@ This repository is the source of truth for personal dotfiles, package bootstrap 
 
 ## Sync boundaries
 
-- `bootstrap.sh` syncs the repository into `$HOME`, excluding `scripts/`, `.git/`, `.github/`, `.agents/skills/`, `.agents/config.toml`, `.codex/`, `.docker/`, `.orbstack/`, `dockerfiles/`, `bootstrap.sh`, `pacman.sh`, `brew.sh`, `Brewfile`, `README.md`, root `/AGENTS.md`, `LICENSE-MIT.txt`, and `.DS_Store`.
+- `bootstrap.sh` syncs the repository into `$HOME`, excluding `doctor.sh`, `macos.sh`, `scripts/`, `.git/`, `.github/`, `.agents/skills/`, `.agents/config.toml`, `.codex/`, `.docker/`, `.orbstack/`, `dockerfiles/`, `bootstrap.sh`, `pacman.sh`, `brew.sh`, `Brewfile`, `README.md`, root `/AGENTS.md`, `LICENSE-MIT.txt`, and `.DS_Store`.
 - `.agents/AGENTS.md` is included in the main sync and mirrors `~/.agents/AGENTS.md`.
-- `.agents/skills/` is synced separately as an authoritative mirror: tracked files overwrite or add files, and local-only files are removed by default. `--preserve-local-skills` opts out; `.system/` and `codex-primary-runtime/` remain protected.
+- Mirror only individual repository skills with SKILL.md. Never delete local-only skill directories. Skip symlinks, hidden system skills, codex-primary-runtime, dingtalk-*, reverse-engineer-anything and rex. The default and `--delete-skills` prune extra files only inside managed skills.
 - `.docker/daemon.json` is the tracked Docker engine configuration. It is applied to OrbStack with `bootstrap.sh --apply-orbstack-docker` or manually to the engine-specific path. `dockerfiles/` is repository-only and is not copied to `$HOME`.
 
 ## Source of truth
@@ -16,6 +16,10 @@ This repository is the source of truth for personal dotfiles, package bootstrap 
 | macOS packages | `Brewfile`; required taps stay in `brew.sh` |
 | Arch packages | `pacman.sh` `packages` array |
 | Home Repo discovery | `scripts/home-repo.sh` via `bash ./bootstrap.sh --home-repo-only --dry-run` |
+| Rex shortcuts | `.config/rex/init.lua` |
+| Commit template | `.gitmessage` enabled in `.gitconfig` |
+| User development tools | `scripts/dev-tools.sh` (missing commands only) |
+| macOS preferences | `macos.sh` (explicit apply only) |
 | Dotfile sync | `bootstrap.sh` |
 | Global agent instructions | `.agents/AGENTS.md` ↔ `~/.agents/AGENTS.md` |
 | Shared skills | `.agents/skills/` ↔ `~/.agents/skills/` |
@@ -26,6 +30,8 @@ This repository is the source of truth for personal dotfiles, package bootstrap 
 
 | Task | Command |
 | --- | --- |
+| Check environment | `bash doctor.sh` (read-only), `bash scripts/test-bootstrap.sh` (temporary HOME) |
+| Preview workstation settings | `bash macos.sh --dry-run`, `bash scripts/dev-tools.sh --dry-run` |
 | Preview sync | `bash ./bootstrap.sh --dry-run` |
 | Apply sync with backup | `bash ./bootstrap.sh --force --backup` |
 | Apply OrbStack Docker config | `bash ./bootstrap.sh --force --backup --apply-orbstack-docker` |
@@ -43,7 +49,7 @@ This repository is the source of truth for personal dotfiles, package bootstrap 
 
 ### Package lists
 
-- `brew.sh` installs REA via npm and DWS via DingTalk's installer after Homebrew setup. Keep their upgrades behind `--upgrade` and preview them with `--dry-run`. The skill mirror excludes top-level `dingtalk-*` and `reverse-engineer-anything` directories.
+- `brew.sh` installs REA via npm and DWS via DingTalk's installer after Homebrew setup. Keep their upgrades behind `--upgrade` and preview them with `--dry-run`.
 
 - Keep only manually selected formulae/casks in `Brewfile`; compare direct formulae with `brew leaves` and casks with `brew list --cask`. Do not copy `brew list --formula` wholesale: it includes dependencies.
 - Keep required non-core taps in `brew.sh`'s `required_taps` array. `brew.sh` synchronizes non-core taps to that list and removes unlisted taps with `brew untap --force`; it also removes formulae/casks not in `Brewfile` by default. Use `--dry-run` before applying package or Tap changes; `--no-cleanup` opts out of package removal.
@@ -53,11 +59,10 @@ This repository is the source of truth for personal dotfiles, package bootstrap 
 
 ### Mirrored agent assets
 
-- Edit tracked copies under `.agents/`, preview with `--dry-run`, apply with `bash ./bootstrap.sh --force`, then verify with `cmp` or an rsync checksum comparison. Use `--preserve-local-skills` only for a machine that intentionally keeps local-only skills.
+- Edit tracked copies under `.agents/`, preview with `--dry-run`, apply with `bash ./bootstrap.sh --force`, then verify with `cmp` or an rsync checksum comparison. Use `--preserve-local-skills` to keep extra files inside managed skills.
 - Keep `.agents/config.toml` local-only; it may contain machine-specific MCP configuration and is intentionally excluded from the main sync.
 - Keep each skill self-contained: update its `SKILL.md` and referenced scripts, templates, references, notices, or licenses together.
 - Keep repeatable procedures with their owning project, script, or skill, and discard temporary state and secrets.
-- `--delete-skills` is retained for compatibility; default skill sync is authoritative, while `.system/` and `codex-primary-runtime/` remain protected.
 
 ### Docker
 
@@ -74,7 +79,6 @@ This repository is the source of truth for personal dotfiles, package bootstrap 
 
 - Root `AGENTS.md` is excluded from sync; edit `.agents/AGENTS.md` for global agent instructions.
 - `brew list --formula` includes dependencies; use `brew leaves` when maintaining `Brewfile`.
-- `.agents/skills` mirror cleanup protects `.system/` and `codex-primary-runtime/`; use `--preserve-local-skills` to retain other local-only skills.
 - Do not change the cross-compile image platform without replacing the x86_64-only Linaro toolchains.
 
 ## Maintenance

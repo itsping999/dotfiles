@@ -90,10 +90,56 @@ bash ./pacman.sh
 - Use --dry-run to print the command without changing the system.
 - Use --upgrade-system to opt into a full pacman -Syu.
 
+## Restore and check the environment
+
+Run these commands from the checkout after installing the platform packages.
+Each restore step is independent. Review the preview before applying it.
+
+| Task | Preview | Apply |
+| --- | --- | --- |
+| Shell, Git, Vim, Rex and shared skills | `bash bootstrap.sh --dry-run` | `bash bootstrap.sh --force --backup` |
+| Developer tools | `bash scripts/dev-tools.sh --dry-run` | `bash scripts/dev-tools.sh --install` |
+| macOS preferences | `bash macos.sh --dry-run` | `bash macos.sh --apply` |
+
+Run `bash doctor.sh` after setup. It compares managed files with the checkout,
+checks the Git identity and template, Vim-Plug, CLI availability, platform packages,
+Home Repo and shared skills. It reports differences without applying fixes and
+exits with status 1 on warnings. Homebrew leaves can include unused dependencies.
+Review `brew autoremove --dry-run` before treating a leaf as a direct install.
+A CLI check only verifies that an executable is present.
+
+### Developer tools
+
+`Brewfile` and `pacman.sh` provide Go, Rust/Cargo, Node/npm, Python, uv and protoc.
+`scripts/dev-tools.sh` lists Go tools and protobuf generators, Dioxus CLI and
+Chrome DevTools MCP. Versions apply to missing tools only. Existing binaries
+are left alone. Use `--check` to report missing commands. Keep Python project
+dependencies in their project environments. No global uv tools were selected.
+Open a new Zsh session to pick up the Go, Cargo and user binary paths.
+
+### macOS preferences
+
+The optional script shows file extensions and Finder's path bar, selects list
+view, sets Dock icons to 68 points and enables key repeat by disabling the
+press-and-hold accent menu. It uses PNG for screenshots, leaving an unset
+format alone. It does not restart apps. Reopen affected apps or sign in again
+if necessary. Run `bash macos.sh --check` to detect drift.
+
+### Shared skills
+
+Bootstrap mirrors each directory containing `SKILL.md` under `.agents/skills/`
+individually. Local-only skill directories survive sync. Rex, DingTalk, REA,
+system skills and symlinked skill directories are skipped. Removing a skill
+from this repository leaves its installed copy in place. Inside a managed skill,
+extra files are deleted by default. Use `--preserve-local-skills` to keep them.
+Keep workspace skills in Home Repo and project skills in their own repositories.
+
 ## Config Files
 
 - .zshrc: shell config
-- .vimrc: Vim config
+- .vimrc and .vim/coc-settings.json: Vim-Plug bootstrap and CoC settings, including SchemaStore trust
+- .config/rex/init.lua: Ctrl+B then R reloads Rex, Ctrl+B twice forwards Ctrl+B to the pane
+- .gitmessage: commented English Conventional Commits template for editor-based commits
 - .gitconfig: Git defaults and URL rewrites
 - .gitconfig.local.example: private Git identity template
 - .config/git/ignore: global Git ignore rules
@@ -108,9 +154,8 @@ bash ./pacman.sh
 
 ## Notes
 
-- bootstrap.sh excludes package manifests/scripts, the scripts directory, the root AGENTS.md, README, Git metadata, CI metadata, tracked skills, .agents/config.toml, Docker engine configuration, and .DS_Store; .agents/AGENTS.md remains included and syncs to ~/.agents/AGENTS.md. Machine-specific agent configuration stays local.
+- bootstrap.sh excludes doctor.sh, macos.sh, package manifests/scripts, the scripts directory, the root AGENTS.md, README, Git metadata, CI metadata, tracked skills, .agents/config.toml, Docker engine configuration, and .DS_Store; .agents/AGENTS.md remains included and syncs to ~/.agents/AGENTS.md. Machine-specific agent configuration stays local.
 - bootstrap.sh --apply-orbstack-docker copies .docker/daemon.json to ~/.orbstack/config/docker.json and restarts OrbStack's Docker engine. It is opt-in because restarting the engine can interrupt running containers.
-- bootstrap.sh mirrors .agents/skills by deleting local-only files, while preserving system skill directories such as .system/; use --preserve-local-skills to opt out.
 - Shell path/fpath entries are de-duplicated by zsh.
 - .zshrc preserves machine-specific additions through ~/.zshrc.local.
 - The current machine's .bashrc and .zprofile remain local because they contain private or application-managed settings; only safe guards are maintained there.

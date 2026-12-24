@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+CHECK=false
 DRY_RUN=false
 UPGRADE_SYSTEM=false
 
@@ -40,11 +41,12 @@ packages=(
 
 usage() {
     cat <<'USAGE'
-Usage: pacman.sh [--upgrade-system] [--dry-run]
+Usage: pacman.sh [--check] [--upgrade-system] [--dry-run]
 
 Install the selected Arch Linux packages.
 
 Options:
+  --check           Report missing packages without installing
   --upgrade-system  Run pacman -Syu before installing packages
   -n, --dry-run     Print the pacman command without changing the system
   -h, --help        Show this help
@@ -53,6 +55,9 @@ USAGE
 
 while (($#)); do
     case "$1" in
+        --check)
+            CHECK=true
+            ;;
         --upgrade-system)
             UPGRADE_SYSTEM=true
             ;;
@@ -80,6 +85,11 @@ fi
 if ! command -v pacman >/dev/null 2>&1; then
     echo "pacman is required but not installed." >&2
     exit 1
+fi
+
+if [[ "$CHECK" == true ]]; then
+    pacman -T "${packages[@]}"
+    exit 0
 fi
 
 if ! command -v sudo >/dev/null 2>&1; then

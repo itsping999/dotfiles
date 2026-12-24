@@ -58,3 +58,6 @@
 
 [url "git@gitlab.haiwell.com:"]
     insteadof = http://gitlab.haiwell.com/
+
+[commit]
+    template = ~/.gitmessage
