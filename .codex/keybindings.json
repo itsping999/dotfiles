@@ -1,0 +1,10 @@
+[
+  {
+    "command": "composer.togglePlanMode",
+    "key": "Alt+Tab"
+  },
+  {
+    "command": "toggleTerminal",
+    "key": "Alt+T"
+  }
+]

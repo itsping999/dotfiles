@@ -30,7 +30,7 @@ Options:
   -u, --upgrade   Upgrade already installed packages
   --update        Update Homebrew metadata before installing packages
   -n, --dry-run   Show actions without installing or upgrading packages
-  --no-cleanup    Keep formulae and casks not declared in Brewfile
+  --no-cleanup    Keep unlisted taps, formulae and casks
   -h, --help      Show this help
 USAGE
 }
@@ -90,7 +90,7 @@ install_agent_clis() {
 export PATH="$HOME/.local/bin:$PATH"
 if ! command -v brew >/dev/null 2>&1; then
     if [[ "$DRY_RUN" == true ]]; then
-        echo "would install Homebrew"
+        echo "would install Homebrew and packages from $BREWFILE"
         install_agent_clis
         exit 0
     fi
@@ -152,6 +152,7 @@ sync_taps() {
         done
     fi
 
+    [[ "$CLEANUP" == true ]] || return 0
     while IFS= read -r tap; do
         [[ -z "$tap" ]] && continue
         if tap_is_listed "$tap"; then
@@ -194,7 +195,7 @@ if [[ "$DRY_RUN" == true ]]; then
         echo "would run: brew update"
     fi
     sync_taps
-    "$BREW_BIN" bundle check --file "$BREWFILE" || true
+    "$BREW_BIN" bundle check --no-upgrade --file "$BREWFILE" || true
     cleanup_packages
     if [[ "$UPGRADE" == true ]]; then
         echo "would run: brew bundle install --upgrade --file $BREWFILE"

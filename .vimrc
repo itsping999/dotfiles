@@ -122,19 +122,5 @@ nnoremap <leader>fh :CocCommand fzf-preview.ProjectMruFiles<CR>
 nnoremap <leader>fb :CocCommand fzf-preview.Buffers<CR>
 nnoremap <leader>fk :CocCommand fzf-preview.ProjectGrep<Space>
 
-" fzf configuration
-" let g:fzf_vim = {}
-"nnoremap <leader>ff :Files<CR>
-" nnoremap <leader>fk :Rg<CR>
-" nnoremap <leader>fb :Buffers<CR>
-" nnoremap <leader>fh :History<CR>
-
-" vim-rooter
-" let g:rooter_targets = '/,*'
-" let g:rooter_patterns = ['.git']
-
-" nerdtree
-" nnoremap <leader>e :NERDTreeToggle<CR>
-
 " floaterm
 let g:floaterm_autoclose = 1

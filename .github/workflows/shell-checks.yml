@@ -12,12 +12,24 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+
+      - name: Install shfmt
+        run: |
+          version=3.12.0
+          archive="shfmt_v${version}_linux_amd64"
+          base="https://github.com/mvdan/sh/releases/download/v${version}"
+          curl --fail --silent --show-error --location "$base/$archive" --output "$RUNNER_TEMP/$archive"
+          curl --fail --silent --show-error --location "$base/sha256sums.txt" --output "$RUNNER_TEMP/shfmt-checksums.txt"
+          expected=$(awk -v name="$archive" '$2 == name {print $1}' "$RUNNER_TEMP/shfmt-checksums.txt")
+          actual=$(sha256sum "$RUNNER_TEMP/$archive" | cut -d' ' -f1)
+          test -n "$expected" && test "$actual" = "$expected"
+          sudo install "$RUNNER_TEMP/$archive" /usr/local/bin/shfmt
 
       - name: Install tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y shellcheck shfmt zsh rsync
+          sudo apt-get install -y shellcheck zsh rsync
 
       - name: Run shellcheck
         run: |
