@@ -48,8 +48,8 @@ cmp "$sandbox/codex.before" "$codex_config"
 cmp "$sandbox/keybindings.before" "$codex_keybindings"
 
 skills="$HOME/.agents/skills"
-mkdir -p "$skills"/{rex,third-party,grill-me,.system}
-for name in rex third-party .system; do
+mkdir -p "$skills"/{third-party,grill-me,.system}
+for name in third-party .system; do
     echo keep >"$skills/$name/SKILL.md"
 done
 echo extra >"$skills/grill-me/extra"
@@ -96,11 +96,11 @@ for file in .gitignore .gitconfig.local.example; do
 done
 cmp .codex/keybindings.json "$codex_keybindings"
 ls "$HOME/.codex"/keybindings.json.bak-* >/dev/null
-for name in rex third-party .system; do
+for name in third-party .system; do
     grep -qx keep "$skills/$name/SKILL.md"
 done
 cmp .agents/skills/grill-me/SKILL.md "$skills/grill-me/SKILL.md"
-for file in .config/rex/init.lua .gitmessage .vimrc .vim/coc-settings.json; do
+for file in .gitmessage .vimrc .vim/coc-settings.json; do
     cmp "$file" "$HOME/$file"
 done
 [[ "$(git config --global --path --get commit.template)" == "$HOME/.gitmessage" ]]
@@ -140,12 +140,11 @@ case "$name" in
     vim)
         mkdir -p "$HOME/.vim/autoload"
         echo plug >"$HOME/.vim/autoload/plug.vim" ;;
-    dws | rea | rex)
+    dws | rea)
         echo "$name $*" >>"$HOME/actions"
         case "$name" in
             dws) skill=dingtalk-shared ;;
             rea) skill=reverse-engineer-anything ;;
-            rex) skill=rex ;;
         esac
         mkdir -p "$HOME/.agents/skills/$skill"
         echo test >"$HOME/.agents/skills/$skill/SKILL.md" ;;
@@ -153,7 +152,7 @@ case "$name" in
 esac
 EOF
 chmod +x "$GOBIN/mock"
-for tool in uname brew defaults vim dws rea rex docker go rustc cargo node npm uv protoc deadcode gopls protoc-gen-fastpb protoc-gen-go protoc-gen-go-errors protoc-gen-go-grpc protoc-gen-validate protoc-go-inject-tag staticcheck wails wire dx chrome-devtools-mcp; do
+for tool in uname brew defaults vim dws rea docker go rustc cargo node npm uv protoc deadcode gopls protoc-gen-fastpb protoc-gen-go protoc-gen-go-errors protoc-gen-go-grpc protoc-gen-validate protoc-go-inject-tag staticcheck wails wire dx chrome-devtools-mcp; do
     ln -s mock "$GOBIN/$tool"
 done
 bash bootstrap.sh --restore --dry-run >"$sandbox/preview"
@@ -168,6 +167,6 @@ grep -qx original "$HOME"/.gitmessage.bak-*
 bash bootstrap.sh --restore --force >/dev/null
 bash bootstrap.sh --check >/dev/null
 [[ $(grep -c '^brew bundle install --no-upgrade' "$HOME/actions") == 2 ]]
-[[ $(wc -l <"$HOME/actions") -eq 5 ]]
+[[ $(wc -l <"$HOME/actions") -eq 4 ]]
 if bash bootstrap.sh --check --restore >/dev/null 2>&1; then exit 1; fi
 echo 'Bootstrap smoke test passed'

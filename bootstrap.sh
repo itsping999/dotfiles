@@ -196,7 +196,6 @@ agent_integrations() (
     }
     integration dingtalk-shared dws skill setup --mode multi --target codex --yes
     integration reverse-engineer-anything rea setup --client codex --yes
-    integration rex rex skill setup --agent codex
     ((missing == 0))
 )
 
@@ -243,7 +242,7 @@ raise SystemExit(int(bool(leaves or extra)))
 PY
     }
     echo 'Configuration'
-    for file in .gitconfig .gitmessage .config/git/ignore .config/git/attributes .vimrc .vim/coc-settings.json .zshrc .agents/AGENTS.md .config/rex/init.lua; do
+    for file in .gitconfig .gitmessage .config/git/ignore .config/git/attributes .vimrc .vim/coc-settings.json .zshrc .agents/AGENTS.md; do
         check "$file" cmp -s "$file" "$HOME/$file"
     done
     check 'Git identity' identity
@@ -379,7 +378,7 @@ sync_dotfiles() {
             [[ -f "${skill}SKILL.md" && ! -L "${skill%/}" ]] || continue
             name="$(basename "$skill")"
             case "$name" in
-                codex-primary-runtime | dingtalk-* | reverse-engineer-anything | rex) continue ;;
+                codex-primary-runtime | dingtalk-* | reverse-engineer-anything) continue ;;
             esac
             if [[ -L "$skills_dst$name" ]]; then
                 echo "Skipping symlinked skill: $name" >&2

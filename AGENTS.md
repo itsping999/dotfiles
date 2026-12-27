@@ -7,7 +7,7 @@ This repository is the source of truth for personal dotfiles, package bootstrap 
 - `bootstrap.sh` syncs the repository into `$HOME`, excluding root `.gitignore`, `.gitconfig.local.example`, `scripts/`, `.git/`, `.github/`, `.agents/skills/`, `.agents/config.toml`, `.codex/`, `.docker/`, `.orbstack/`, `dockerfiles/`, `bootstrap.sh`, `pacman.sh`, `brew.sh`, `Brewfile`, `README.md`, root `/AGENTS.md`, `LICENSE-MIT.txt`, and `.DS_Store`.
 - Git uses `~/.config/git/ignore` globally. Use the repository template `.gitconfig.local.example` only to create a missing `~/.gitconfig.local`. Leave existing home copies of the ignore file and template alone.
 - `.agents/AGENTS.md` is included in the main sync and mirrors `~/.agents/AGENTS.md`.
-- Mirror only individual repository skills with SKILL.md. Never delete local-only skill directories. Skip symlinks, hidden system skills, codex-primary-runtime, dingtalk-*, reverse-engineer-anything and rex. The default and `--delete-skills` prune extra files only inside managed skills.
+- Mirror only individual repository skills with SKILL.md. Never delete local-only skill directories. Skip symlinks, hidden system skills, codex-primary-runtime, dingtalk-* and reverse-engineer-anything. The default and `--delete-skills` prune extra files only inside managed skills.
 - `.codex/config.managed.toml` is the tracked Codex config subset. `scripts/codex-config.py` merges its keys into `~/.codex/config.toml` while preserving unrelated local keys. Keep credentials, model providers, MCP servers, project trust, desktop/TUI state and hook trust local.
 - `.codex/keybindings.json` is mirrored exactly to `~/.codex/keybindings.json` by `bootstrap.sh`.
 - `.docker/daemon.json` is the tracked Docker engine configuration. It is applied to OrbStack with `bootstrap.sh --apply-orbstack-docker` or manually to the engine-specific path. `dockerfiles/` is repository-only and is not copied to `$HOME`.
@@ -19,7 +19,6 @@ This repository is the source of truth for personal dotfiles, package bootstrap 
 | macOS packages | `Brewfile`; required taps stay in `brew.sh` |
 | Arch packages | `pacman.sh` `packages` array |
 | Home Repo discovery | `bash ./bootstrap.sh --home-repo-only --dry-run` |
-| Rex shortcuts | `.config/rex/init.lua` |
 | Commit template | `.gitmessage` enabled in `.gitconfig` |
 | User development tools | `bootstrap.sh` (missing commands only) |
 | macOS preferences | `bootstrap.sh --restore` |
@@ -64,7 +63,7 @@ Review the preview, then run `bash bootstrap.sh --restore`. If interrupted, fix 
 
 1. Install platform packages. On macOS, restore uses `brew.sh --no-cleanup` to keep unlisted packages and taps. OrbStack engine changes require `--apply-orbstack-docker`.
 2. Sync dotfiles with backups, merge managed Codex settings, mirror keybindings and shared skills, then review Home Repo candidates. Use an interactive terminal to choose projects. With `--force`, bootstrap skips its prompt and only lists candidates.
-3. Install missing developer tools and run Vim PlugInstall. On macOS, apply preferences and set up DWS skills, REA MCP and Rex hooks for Codex. Each setup runs only when its shared skill marker is missing. A present marker does not verify MCP registration or hook permissions.
+3. Install missing developer tools and run Vim PlugInstall. On macOS, apply preferences and set up DWS skills and REA MCP for Codex. Each setup runs only when its shared skill marker is missing. A present marker does not verify MCP registration or hook permissions.
 4. Read the final check. Warnings return exit code 1. Set Git identity in `~/.gitconfig.local`, restore `~/home-repo/AGENTS.md` and `~/home-repo/repos/` separately, sign in and review local permissions. Never commit credentials or machine trust. Run `bash bootstrap.sh --check` again and report any remaining warnings.
 
 Test workflow changes with `bash scripts/test-bootstrap.sh`. It uses a temporary HOME and simulated installers. Remove any additional test environments after use.
