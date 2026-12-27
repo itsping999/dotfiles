@@ -17,5 +17,6 @@
 ## Writing Conventions
 
 - Do not use any emoji unless the user explicitly requests them.
+- Do not use dot characters such as `.` or `·` as separators or dividers in prose.
 - In Chinese replies, documentation, comments, user interface text, and usage instructions, insert one ASCII space between Chinese text and English words, English abbreviations, or numbers. Examples include `Lua 脚本`, `MQTT 消息`, `15 秒`, and `第 1 个参数`.
 - Use the same spacing between Chinese text and inline code, as in “调用 `receive` 获取消息”. Preserve the exact text of code identifiers, commands, URLs, file paths, interface or protocol fields, and literals.
