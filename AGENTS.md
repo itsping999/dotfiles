@@ -16,11 +16,12 @@ This repository is the source of truth for personal dotfiles, package bootstrap 
 
 | Concern | Source |
 | --- | --- |
-| macOS packages | `Brewfile`; required taps stay in `brew.sh` |
+| macOS packages | `Brewfile`; required taps stay in `brew.sh`; apps without a cask use `bootstrap.sh` |
 | Arch packages | `pacman.sh` `packages` array |
 | Home Repo discovery | `bash ./bootstrap.sh --home-repo-only --dry-run` |
 | Commit template | `.gitmessage` enabled in `.gitconfig` |
 | User development tools | `bootstrap.sh` (missing commands only) |
+| Plinth | `bootstrap.sh` latest GitHub release with release checksum verification |
 | macOS preferences | `bootstrap.sh --restore` |
 | Dotfile sync | `bootstrap.sh` |
 | Global agent instructions | `.agents/AGENTS.md` ↔ `~/.agents/AGENTS.md` |
@@ -61,7 +62,7 @@ bash bootstrap.sh --restore --dry-run
 
 Review the preview, then run `bash bootstrap.sh --restore`. If interrupted, fix the reported issue and rerun the command. System installers may require authentication.
 
-1. Install platform packages. On macOS, restore uses `brew.sh --no-cleanup` to keep unlisted packages and taps. OrbStack engine changes require `--apply-orbstack-docker`.
+1. Install platform packages and latest-release GitHub applications. On macOS, restore uses `brew.sh --no-cleanup` to keep unlisted packages and taps. OrbStack engine changes require `--apply-orbstack-docker`.
 2. Sync dotfiles with backups, merge managed Codex settings, mirror keybindings and shared skills, then review Home Repo candidates. Use an interactive terminal to choose projects. With `--force`, bootstrap skips its prompt and only lists candidates.
 3. Install missing developer tools and run Vim PlugInstall. On macOS, apply preferences and set up DWS skills and REA MCP for Codex. Each setup runs only when its shared skill marker is missing. A present marker does not verify MCP registration or hook permissions.
 4. Read the final check. Warnings return exit code 1. Set Git identity in `~/.gitconfig.local`, restore `~/home-repo/AGENTS.md` and `~/home-repo/repos/` separately, sign in and review local permissions. Never commit credentials or machine trust. Run `bash bootstrap.sh --check` again and report any remaining warnings.
@@ -82,6 +83,13 @@ Test workflow changes with `bash scripts/test-bootstrap.sh`. It uses a temporary
 - Treat `pacman.sh`'s `packages` array as the direct Arch install list.
 - `brew.sh` does not update Homebrew metadata unless `--update` is passed.
 - `pacman.sh` installs with `pacman`; a full `-Syu` requires `--upgrade-system`.
+
+### GitHub applications
+
+- Apps without a Homebrew cask are installed by `bootstrap.sh --restore` from the latest stable GitHub release. `brew.sh` remains the package owner, and `Brewfile` must not keep a removed app.
+- Plinth resolves `releases/latest` on every restore, selects the DMG by macOS architecture and verifies it against the release's `SHA256SUMS` asset. There is no pinned fallback version.
+- The installer verifies the DMG checksum, mounted app version and code signature before installation. Existing matching or newer versions are kept, and user data outside the app bundle is preserved.
+- Quit the app before updating an installed version. Test the download, mount and idempotent-skip paths with `bash scripts/test-bootstrap.sh` and a temporary app directory.
 
 ### Mirrored agent assets
 

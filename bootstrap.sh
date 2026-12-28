@@ -10,6 +10,8 @@ BACKUP=false
 DELETE_SKILLS=true
 APPLY_ORBSTACK_DOCKER=false
 
+PLINTH_RELEASES_URL="https://github.com/DEEIX-AI/plinth/releases"
+
 usage() {
     cat <<'EOF'
 Usage: bootstrap.sh [--restore | --check | --home-repo-only] [--force] [--dry-run] [--backup] [--preserve-local-skills] [--apply-orbstack-docker]
@@ -39,6 +41,38 @@ run_step() {
     if [[ "$DRY_RUN" == false ]]; then
         "$@"
     fi
+}
+
+version_at_least() {
+    local current="$1"
+    local required="$2"
+    local current_part required_part
+
+    for _ in 1 2 3; do
+        current_part="${current%%.*}"
+        required_part="${required%%.*}"
+        if [[ "$current" == *.* ]]; then
+            current="${current#*.}"
+        else
+            current="0"
+        fi
+        if [[ "$required" == *.* ]]; then
+            required="${required#*.}"
+        else
+            required="0"
+        fi
+        current_part="${current_part%%[!0-9]*}"
+        required_part="${required_part%%[!0-9]*}"
+        current_part="${current_part:-0}"
+        required_part="${required_part:-0}"
+        if ((10#$current_part > 10#$required_part)); then
+            return 0
+        fi
+        if ((10#$current_part < 10#$required_part)); then
+            return 1
+        fi
+    done
+    return 0
 }
 
 init_home_repo() (
@@ -258,6 +292,7 @@ PY
     if [[ $PLATFORM == Darwin ]]; then
         export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_ANALYTICS=1
         check 'macOS preferences' mac_preferences --check
+        check 'Plinth installed' plinth_is_installed
         check 'Agent CLIs and shared skills' agent_integrations --check
         if command -v brew >/dev/null; then
             check 'Homebrew dependencies' brew bundle check --no-upgrade --file Brewfile --verbose
@@ -427,6 +462,143 @@ sync_dotfiles() {
     init_home_repo
 }
 
+plinth_is_installed() {
+    local app_path="${MACOS_APP_DIR:-/Applications}/plinth.app"
+    local version
+
+    [[ -f "$app_path/Contents/Info.plist" ]] || return 1
+    version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app_path/Contents/Info.plist" 2>/dev/null) || return 1
+    [[ -n "$version" ]]
+}
+
+install_github_apps() (
+    local architecture asset_arch app_dir app_path installed_version
+    local release_location release_tag latest_version asset_name url
+    local actual_sha256 expected_sha256 dmg mount_dir workdir
+    local staging_parent staged backup
+
+    echo 'GitHub applications'
+    architecture=$(uname -m)
+    case "$architecture" in
+        arm64)
+            asset_arch=arm64
+            ;;
+        x86_64)
+            asset_arch=x64
+            ;;
+        *)
+            echo "Unsupported macOS architecture for Plinth: $architecture" >&2
+            return 1
+            ;;
+    esac
+
+    release_location=$(curl -fsSI "$PLINTH_RELEASES_URL/latest" | tr -d '\r' | awk 'tolower($1) == "location:" {print $2; exit}')
+    case "$release_location" in
+        */releases/tag/*)
+            release_tag="${release_location##*/}"
+            ;;
+        *)
+            echo "Could not resolve the latest Plinth release from $PLINTH_RELEASES_URL/latest" >&2
+            return 1
+            ;;
+    esac
+    latest_version="${release_tag#v}"
+    if [[ ! "$latest_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+        echo "Unexpected Plinth release version: $release_tag" >&2
+        return 1
+    fi
+
+    app_dir="${MACOS_APP_DIR:-/Applications}"
+    app_path="$app_dir/plinth.app"
+    installed_version=""
+    if [[ -f "$app_path/Contents/Info.plist" ]]; then
+        installed_version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app_path/Contents/Info.plist" 2>/dev/null || true)
+        if [[ -n "$installed_version" ]] && version_at_least "$installed_version" "$latest_version"; then
+            echo "Plinth $installed_version is already installed at $app_path"
+            return 0
+        fi
+        if pgrep -f "$app_path/Contents/MacOS/plinth" >/dev/null; then
+            echo "Quit Plinth before updating it at $app_path." >&2
+            return 1
+        fi
+    fi
+
+    asset_name="Plinth-${latest_version}-macos-${asset_arch}.dmg"
+    url="$PLINTH_RELEASES_URL/download/${release_tag}/${asset_name}"
+    if [[ "$DRY_RUN" == true ]]; then
+        echo "Would download Plinth $latest_version from $url and install it at $app_path"
+        return 0
+    fi
+
+    workdir=$(mktemp -d "${TMPDIR:-/tmp}/plinth-install.XXXXXX")
+    mount_dir="$workdir/mount"
+    dmg="$workdir/$asset_name"
+    expected_sha256=""
+    staging_parent=""
+    staged=""
+    backup=""
+    mkdir -p "$mount_dir"
+
+    # shellcheck disable=SC2329 # Invoked by the EXIT trap
+    cleanup_plinth_install() {
+        if [[ -n "${mounted_path:-}" ]]; then
+            hdiutil detach "$mounted_path" >/dev/null 2>&1 || true
+        fi
+        if [[ -n "$backup" && -e "$backup" && ! -e "$app_path" ]]; then
+            if ! mv "$backup" "$app_path"; then
+                echo "Failed to restore the previous Plinth app; backup kept at $backup" >&2
+                return 1
+            fi
+        fi
+        [[ -n "$staging_parent" && -d "$staging_parent" ]] && rm -rf "$staging_parent"
+        [[ -n "$workdir" && -d "$workdir" ]] && rm -rf "$workdir"
+    }
+    trap cleanup_plinth_install EXIT
+    mounted_path=""
+
+    curl -fsSL --retry 3 -o "$workdir/SHA256SUMS" "$PLINTH_RELEASES_URL/download/${release_tag}/SHA256SUMS"
+    expected_sha256=$(awk -v asset="$asset_name" '{name = $2; sub(/^\*/, "", name); if (name == asset) {print tolower($1); exit}}' "$workdir/SHA256SUMS")
+    if [[ ! "$expected_sha256" =~ ^[0-9a-f]{64}$ ]]; then
+        echo "Could not find a SHA-256 checksum for $asset_name in release $release_tag" >&2
+        return 1
+    fi
+
+    curl -fsSL --retry 3 -o "$dmg" "$url"
+    actual_sha256=$(shasum -a 256 "$dmg" | awk '{print $1}')
+    if [[ "$actual_sha256" != "$expected_sha256" ]]; then
+        echo "Plinth checksum mismatch: expected $expected_sha256, got $actual_sha256" >&2
+        return 1
+    fi
+
+    mounted_path="$mount_dir"
+    if ! hdiutil attach -nobrowse -readonly -mountpoint "$mount_dir" "$dmg" >/dev/null 2>"$workdir/hdiutil.err"; then
+        cat "$workdir/hdiutil.err" >&2
+        return 1
+    fi
+    if [[ ! -d "$mount_dir/plinth.app" ]]; then
+        echo "The mounted Plinth image does not contain plinth.app" >&2
+        return 1
+    fi
+
+    mounted_version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$mount_dir/plinth.app/Contents/Info.plist")
+    if [[ "$mounted_version" != "$latest_version" ]]; then
+        echo "Plinth image version mismatch: expected $latest_version, got $mounted_version" >&2
+        return 1
+    fi
+    codesign --verify --deep --strict "$mount_dir/plinth.app"
+
+    mkdir -p "$app_dir"
+    staging_parent=$(mktemp -d "$app_dir/.plinth-install.XXXXXX")
+    staged="$staging_parent/plinth.app"
+    backup="$staging_parent/plinth.app.previous"
+    ditto "$mount_dir/plinth.app" "$staged"
+    if [[ -e "$app_path" ]]; then
+        mv "$app_path" "$backup"
+    fi
+    mv "$staged" "$app_path"
+    echo "Installed Plinth $latest_version at $app_path"
+)
+
 install_packages() {
     local -a installer
     echo 'Platform packages'
@@ -441,6 +613,9 @@ install_packages() {
     [[ "$DRY_RUN" == true ]] && installer+=(--dry-run)
     "${installer[@]}"
     hash -r
+    if [[ $PLATFORM == Darwin ]]; then
+        install_github_apps
+    fi
 }
 
 restore_workstation() {

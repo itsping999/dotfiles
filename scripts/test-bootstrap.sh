@@ -110,6 +110,7 @@ done
 # Exercise the macOS workflow without contacting installers or changing host preferences.
 export HOME="$sandbox/restore"
 export GOBIN="$HOME/.local/bin"
+export MACOS_APP_DIR="$HOME/Applications"
 export PATH="$GOBIN:$PATH"
 mkdir -p "$GOBIN" "$HOME/home-repo/repos" "$HOME/project/.git"
 echo test >"$HOME/home-repo/AGENTS.md"
@@ -120,7 +121,8 @@ cat >"$GOBIN/mock" <<'EOF'
 set -eu
 name=${0##*/}
 case "$name" in
-    uname) echo Darwin ;;
+    uname)
+        if [[ "${1:-}" == -m ]]; then echo arm64; else echo Darwin; fi ;;
     brew)
         if [[ "${FAIL_INSTALL:-}" == 1 && "$1" == bundle && "$2" == install ]]; then exit 7; fi
         case "$1 ${2:-}" in
@@ -129,6 +131,60 @@ case "$name" in
             "bundle check" | "shellenv " | "leaves " | "list --cask") ;;
             *) echo "brew $*" >>"$HOME/actions" ;;
         esac ;;
+    curl)
+        if [[ "${1:-}" == -fsSI ]]; then
+            echo 'location: https://github.com/DEEIX-AI/plinth/releases/tag/v0.1.3'
+            echo head >>"$HOME/plinth-downloads"
+            exit 0
+        fi
+        output=
+        url=
+        while (($#)); do
+            case "$1" in
+                -o) output="$2"; shift 2 ;;
+                -*) shift ;;
+                *) url="$1"; shift ;;
+            esac
+        done
+        [[ -n "$output" && -n "$url" ]] || exit 1
+        case "$url" in
+            */SHA256SUMS)
+                echo '72cf4882c2dff13a4211072f2681126675d5f5a3edafe12d4bf61c433c4116e7  Plinth-0.1.3-macos-arm64.dmg' >"$output"
+                echo sums >>"$HOME/plinth-downloads" ;;
+            *.dmg)
+                echo fake-dmg >"$output"
+                echo dmg >>"$HOME/plinth-downloads" ;;
+            *) exit 1 ;;
+        esac ;;
+    shasum)
+        [[ "${1:-}" == -a && "${2:-}" == 256 ]] || exit 1
+        echo '72cf4882c2dff13a4211072f2681126675d5f5a3edafe12d4bf61c433c4116e7  fake-dmg' ;;
+    hdiutil)
+        action="${1:-}"
+        shift || true
+        case "$action" in
+            attach)
+                mount_point=
+                while (($#)); do
+                    case "$1" in
+                        -mountpoint) mount_point="$2"; shift 2 ;;
+                        *) shift ;;
+                    esac
+                done
+                [[ -n "$mount_point" ]] || exit 1
+                mkdir -p "$mount_point/plinth.app/Contents/MacOS"
+                cat >"$mount_point/plinth.app/Contents/Info.plist" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict><key>CFBundleShortVersionString</key><string>0.1.3</string></dict></plist>
+PLIST
+                printf '#!/bin/sh\n' >"$mount_point/plinth.app/Contents/MacOS/plinth"
+                chmod +x "$mount_point/plinth.app/Contents/MacOS/plinth"
+                echo /dev/disk99 ;;
+            detach) ;;
+            *) exit 1 ;;
+        esac ;;
+    codesign) ;;
     defaults)
         if [[ "$1" == write ]]; then
             echo "$5" >"$HOME/$3"
@@ -152,21 +208,31 @@ case "$name" in
 esac
 EOF
 chmod +x "$GOBIN/mock"
-for tool in uname brew defaults vim dws rea docker go rustc cargo node npm uv protoc deadcode gopls protoc-gen-fastpb protoc-gen-go protoc-gen-go-errors protoc-gen-go-grpc protoc-gen-validate protoc-go-inject-tag staticcheck wails wire dx chrome-devtools-mcp; do
+for tool in uname brew curl shasum hdiutil codesign defaults vim dws rea docker go rustc cargo node npm uv protoc deadcode gopls protoc-gen-fastpb protoc-gen-go protoc-gen-go-errors protoc-gen-go-grpc protoc-gen-validate protoc-go-inject-tag staticcheck wails wire dx chrome-devtools-mcp; do
     ln -s mock "$GOBIN/$tool"
 done
 bash bootstrap.sh --restore --dry-run >"$sandbox/preview"
 grep -q 'Candidate' "$sandbox/preview"
 [[ ! -e "$HOME/actions" && ! -e "$HOME/.codex" && ! -e "$HOME/tilesize" && ! -e "$HOME/.vim" ]]
+[[ ! -e "$MACOS_APP_DIR/plinth.app" ]]
+[[ $(grep -c '^head$' "$HOME/plinth-downloads") -eq 1 ]]
+[[ $(grep -c '^dmg$' "$HOME/plinth-downloads") -eq 0 ]]
 if FAIL_INSTALL=1 bash bootstrap.sh --restore --force >/dev/null; then exit 1; fi
 [[ ! -e "$HOME/.codex" && ! -e "$HOME/tilesize" ]]
 bash bootstrap.sh --restore --force >"$sandbox/result"
 grep -q 'Warnings: 0' "$sandbox/result"
 grep -qx original "$HOME"/.gitmessage.bak-*
 [[ ! -L "$HOME/home-repo/project" ]]
+[[ -x "$MACOS_APP_DIR/plinth.app/Contents/MacOS/plinth" ]]
+[[ $(grep -c '^head$' "$HOME/plinth-downloads") -eq 2 ]]
+[[ $(grep -c '^sums$' "$HOME/plinth-downloads") -eq 1 ]]
+[[ $(grep -c '^dmg$' "$HOME/plinth-downloads") -eq 1 ]]
 bash bootstrap.sh --restore --force >/dev/null
 bash bootstrap.sh --check >/dev/null
 [[ $(grep -c '^brew bundle install --no-upgrade' "$HOME/actions") == 2 ]]
 [[ $(wc -l <"$HOME/actions") -eq 4 ]]
+[[ $(grep -c '^head$' "$HOME/plinth-downloads") -eq 3 ]]
+[[ $(grep -c '^sums$' "$HOME/plinth-downloads") -eq 1 ]]
+[[ $(grep -c '^dmg$' "$HOME/plinth-downloads") -eq 1 ]]
 if bash bootstrap.sh --check --restore >/dev/null 2>&1; then exit 1; fi
 echo 'Bootstrap smoke test passed'
