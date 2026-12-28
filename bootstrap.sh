@@ -177,7 +177,6 @@ dev_tools() (
     tool wails go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.2
     tool wire go install github.com/google/wire/cmd/wire@v0.7.0
     tool dx cargo install --locked dioxus-cli --version 0.7.10
-    tool chrome-devtools-mcp npm install --global chrome-devtools-mcp@0.20.3
     # No global Python tools selected. Use uv tool install for future entries.
     echo "Missing tools at start: $missing"
     if [[ "$mode" == --check && "$missing" != 0 ]]; then exit 1; fi

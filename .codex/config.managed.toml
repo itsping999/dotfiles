@@ -21,10 +21,10 @@ enabled = true
 enabled = true
 
 [plugins."computer-use@openai-bundled"]
-enabled = true
+enabled = false
 
 [plugins."browser-use@openai-bundled"]
-enabled = true
+enabled = false
 
 [plugins."pdf@openai-primary-runtime"]
 enabled = true
@@ -33,22 +33,22 @@ enabled = true
 enabled = true
 
 [plugins."visualize@openai-bundled"]
-enabled = true
+enabled = false
 
 [plugins."browser@openai-bundled"]
-enabled = true
+enabled = false
 
 [plugins."codex-app-tools@openai-bundled"]
 enabled = true
 
 [plugins."unified-computer-use@openai-bundled"]
-enabled = true
+enabled = false
 
 [plugins."unified-computer-use@openai-bundled".mcp_servers.cua_repl]
-enabled = true
+enabled = false
 
 [plugins."chrome@openai-bundled"]
-enabled = true
+enabled = false
 
 [plugins."plan@openai-bundled"]
 enabled = true

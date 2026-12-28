@@ -79,7 +79,7 @@ assert config["features"] == {
 assert config["memories"]["version"] == "v9"
 assert config["memories"]["use_memories"] is True
 assert config["plugins"]["plan@openai-bundled"]["enabled"] is True
-assert config["plugins"]["unified-computer-use@openai-bundled"]["mcp_servers"]["cua_repl"]["enabled"] is True
+assert config["plugins"]["unified-computer-use@openai-bundled"]["mcp_servers"]["cua_repl"]["enabled"] is False
 PY
 python3 scripts/codex-config.py --source .codex/config.managed.toml --target "$codex_config" --check >/dev/null
 cmp .codex/keybindings.json "$codex_keybindings"
@@ -208,7 +208,7 @@ PLIST
 esac
 EOF
 chmod +x "$GOBIN/mock"
-for tool in uname brew curl shasum hdiutil codesign defaults vim dws rea docker go rustc cargo node npm uv protoc deadcode gopls protoc-gen-fastpb protoc-gen-go protoc-gen-go-errors protoc-gen-go-grpc protoc-gen-validate protoc-go-inject-tag staticcheck wails wire dx chrome-devtools-mcp; do
+for tool in uname brew curl shasum hdiutil codesign defaults vim dws rea docker go rustc cargo node npm uv protoc deadcode gopls protoc-gen-fastpb protoc-gen-go protoc-gen-go-errors protoc-gen-go-grpc protoc-gen-validate protoc-go-inject-tag staticcheck wails wire dx; do
     ln -s mock "$GOBIN/$tool"
 done
 bash bootstrap.sh --restore --dry-run >"$sandbox/preview"
