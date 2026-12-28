@@ -48,13 +48,13 @@ cmp "$sandbox/codex.before" "$codex_config"
 cmp "$sandbox/keybindings.before" "$codex_keybindings"
 
 skills="$HOME/.agents/skills"
-mkdir -p "$skills"/{third-party,grill-me,.system}
+mkdir -p "$skills"/{third-party,grilling,.system}
 for name in third-party .system; do
     echo keep >"$skills/$name/SKILL.md"
 done
-echo extra >"$skills/grill-me/extra"
+echo extra >"$skills/grilling/extra"
 bash bootstrap.sh --force --preserve-local-skills >/dev/null
-[[ -f "$skills/grill-me/extra" ]]
+[[ -f "$skills/grilling/extra" ]]
 [[ ! -e "$HOME/.gitignore" && ! -e "$HOME/.gitconfig.local.example" ]]
 cmp .gitconfig.local.example "$HOME/.gitconfig.local"
 cmp .config/git/ignore "$HOME/.config/git/ignore"
@@ -90,7 +90,7 @@ cmp "$sandbox/codex.after-first" "$codex_config"
 cmp "$sandbox/keybindings.after-first" "$codex_keybindings"
 printf '[]\n' >"$codex_keybindings"
 bash bootstrap.sh --force --backup >/dev/null
-[[ ! -e "$skills/grill-me/extra" ]]
+[[ ! -e "$skills/grilling/extra" ]]
 for file in .gitignore .gitconfig.local.example; do
     grep -qx keep "$HOME/$file"
 done
@@ -99,7 +99,7 @@ ls "$HOME/.codex"/keybindings.json.bak-* >/dev/null
 for name in third-party .system; do
     grep -qx keep "$skills/$name/SKILL.md"
 done
-cmp .agents/skills/grill-me/SKILL.md "$skills/grill-me/SKILL.md"
+cmp .agents/skills/grilling/SKILL.md "$skills/grilling/SKILL.md"
 for file in .gitmessage .vimrc .vim/coc-settings.json; do
     cmp "$file" "$HOME/$file"
 done
