@@ -7,6 +7,8 @@ auth_elicitation = false
 memories = true
 
 [memories]
+version = "v2"
+dual_write = false
 disable_on_external_context = false
 generate_memories = true
 use_memories = true

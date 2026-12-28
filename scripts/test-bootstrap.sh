@@ -29,6 +29,7 @@ custom_flag = false
 [memories]
 version = "v9"
 use_memories = false
+max_unused_days = 42
 
 [plugins."plan@openai-bundled"]
 enabled = false
@@ -76,8 +77,10 @@ assert config["features"] == {
     "memories": True,
     "custom_flag": False,
 }
-assert config["memories"]["version"] == "v9"
+assert config["memories"]["version"] == "v2"
+assert config["memories"]["dual_write"] is False
 assert config["memories"]["use_memories"] is True
+assert config["memories"]["max_unused_days"] == 42
 assert config["plugins"]["plan@openai-bundled"]["enabled"] is True
 assert config["plugins"]["unified-computer-use@openai-bundled"]["mcp_servers"]["cua_repl"]["enabled"] is False
 PY
