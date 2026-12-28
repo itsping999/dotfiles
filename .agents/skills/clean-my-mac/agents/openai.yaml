@@ -1,0 +1,5 @@
+interface:
+  display_name: "Clean My Mac"
+  short_description: "按类别盘点并按确认清理 macOS 缓存、日志和卸载残留"
+policy:
+  allow_implicit_invocation: false
