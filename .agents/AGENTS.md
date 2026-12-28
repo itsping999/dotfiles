@@ -6,6 +6,11 @@
 - For project discovery, cross-repository work or business workflows, read `~/home-repo/AGENTS.md` when available. Follow its indexes to the relevant projects. If absent, use the current workspace.
 - Read the target repository's instructions and README before working there. Keep workspace routing in Home Repo and project-specific rules in their respective repositories.
 
+## Engineering Principles
+
+- Apply first-principles thinking to every task. Identify the actual goal, constraints, root cause, and expected outcome before choosing a solution.
+- Keep it simple and stupid (KISS). Prefer the smallest clear solution that meets the requirement, and avoid unnecessary abstraction, configuration, dependencies, and cleverness.
+
 ## Git
 
 - Write every commit message entirely in English, including but not limited to the subject and body, even when the conversation, code comments, or docs are in another language.
